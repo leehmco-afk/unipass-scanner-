@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>유니패스 송장 조회</title>
+    <!-- 최신 모바일 호환 바코드/QR 스캐너 라이브러리 -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 16px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            padding-top: 10px;
+        }
+
+        .header h1 {
+            font-size: 1.9em;
+            margin-bottom: 6px;
+            text-shadow: 1px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            margin-bottom: 16px;
+        }
+
+        /* B/L 타입 선택 탭 */
+        .bl-type-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            background: #f1f3f5;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .bl-type-option {
+            flex: 1;
+            text-align: center;
+        }
+
+        .bl-type-option input[type="radio"] {
+            display: none;
+        }
+
+        .bl-type-option label {
+            display: block;
+            padding: 10px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.9em;
+            cursor: pointer;
+            color: #555;
+            transition: all 0.2s;
+        }
+
+        .bl-type-option input[type="radio"]:checked + label {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label.field-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: #444;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.05em;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-camera {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            width: 100%;
+            font-size: 1.05em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-stop {
+            background: #e03131;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* 옵션 체크박스 */
+        .options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 0.88em;
+            color: #555;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-label input {
+            width: 16px;
+            height: 16px;
+            accent-color: #667eea;
+        }
+
+        /* 스캐너 영역 */
+        #scanner-container {
+            display: none;
+            margin-top: 16px;
+            background: #000;
+            border-radius: 14px;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        #scanner-container.active {
+            display: block;
+        }
+
+        #reader {
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .scanner-hint {
+            color: #fff;
+            text-align: center;
+            font-size: 0.85em;
+            margin-top: 8px;
+            opacity: 0.85;
+        }
+
+        /* 알림창 */
+        .alert {
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-top: 14px;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* 최근 조회 내역 */
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .history-header h2 {
+            font-size: 1.05em;
+            color: #333;
+        }
+
+        .btn-clear {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 0.82em;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .history-item:hover {
+            background: #eef1f7;
+        }
+
+        .history-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .history-code {
+            font-weight: 700;
+            font-size: 0.98em;
+            color: #222;
+        }
+
+        .history-meta {
+            font-size: 0.78em;
+            color: #777;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: 700;
+            margin-right: 5px;
+        }
+
+        .badge-hbl {
+            background: #e7f3ff;
+            color: #1971c2;
+        }
+
+        .badge-mbl {
+            background: #fff3bf;
+            color: #e67700;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: #999;
+            font-size: 0.88em;
+            padding: 16px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 유니패스 송장 조회</h1>
+            <p>바코드 스캔 또는 번호 입력으로 즉시 화물 조회</p>
+        </div>
+
+        <div class="card">
+            <!-- H B/L vs M B/L 선택 -->
+            <div class="bl-type-group">
+                <div class="bl-type-option">
+                    <input type="radio" id="typeHbl" name="blType" value="HBL" checked>
+                    <label for="typeHbl">H B/L (일반 해외직구/특송)</label>
+                </div>
+                <div class="bl-type-option">
+                    <input type="radio" id="typeMbl" name="blType" value="MBL">
+                    <label for="typeMbl">M B/L (항공·해운 마스터)</label>
+                </div>
+            </div>
+
+            <!-- 송장번호 입력 -->
+            <div class="input-group">
+                <label class="field-label" for="invoiceNumber">운송장번호 (B/L 번호)</label>
+                <div class="input-wrapper">
+                    <input type="text" id="invoiceNumber" placeholder="송장번호 입력 또는 스캔" autocomplete="off" />
+                    <button class="btn btn-primary" onclick="searchInvoice()">🔍 조회</button>
+                </div>
+            </div>
+
+            <!-- 카메라 스캔 버튼 -->
+            <button class="btn btn-camera" id="startScanBtn" onclick="startScanner()">
+                📷 카메라로 바코드 스캔
+            </button>
+
+            <!-- 옵션 -->
+            <div class="options-row">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="autoSearchCheck" checked>
+                    바코드 인식 즉시 유니패스 열기
+                </label>
+                <button class="btn-clear" onclick="clearInput()">입력 지우기</button>
+            </div>
+
+            <!-- 스캐너 뷰포트 -->
+            <div id="scanner-container">
+                <div id="reader"></div>
+                <p class="scanner-hint">바코드를 사각형 가이드 안에 가로로 맞춰주세요</p>
+                <button class="btn btn-stop" onclick="stopScanner()">스캔 중지</button>
+            </div>
+
+            <div id="alert-container"></div>
+        </div>
+
+        <!-- 최근 조회 내역 카드 -->
+        <div class="card">
+            <div class="history-header">
+                <h2>🕒 최근 조회 내역</h2>
+                <button class="btn-clear" onclick="clearHistory()">전체 삭제</button>
+            </div>
+            <div id="history-list" class="history-list"></div>
+        </div>
+    </div>
+
+    <script>
+        let html5QrCode = null;
+        let isScanning = false;
+        let lastDetectedCode = "";
+        let detectCount = 0;
+        const HISTORY_KEY = 'unipass_invoice_history_v1';
+
+        // 페이지 로드 시 최근 조회 내역 렌더링
+        window.addEventListener('DOMContentLoaded', renderHistory);
+
+        // 송장번호 정제 함수 (공백, 하이픈, 특수문자 제거 및 대문자 변환)
+        function sanitizeInvoice(raw) {
+            return raw.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        }
+
+        function clearInput() {
+            const input = document.getElementById('invoiceNumber');
+            input.value = '';
+            input.focus();
+        }
+
+        // 유니패스 조회 실행
+        function searchInvoice(overrideCode = null, overrideType = null) {
+            const inputEl = document.getElementById('invoiceNumber');
+            const rawValue = overrideCode !== null ? overrideCode : inputEl.value;
+            const cleanCode = sanitizeInvoice(rawValue);
+
+            if (!cleanCode) {
+                showAlert('송장번호를 입력하거나 바코드를 스캔해주세요.', 'error');
+                return;
+            }
+
+            // 정제된 번호를 입력창에 반영
+            inputEl.value = cleanCode;
+
+            const blType = overrideType || document.querySelector('input[name="blType"]:checked').value;
+            const currentYear = new Date().getFullYear();
+
+            // H B/L과 M B/L에 따른 유니패스 URL 파라미터 분기
+            let unipassUrl = `https://unipass.customs.go.kr/csp/index.do?tgMenuId=MYC_MNU_00000450&blYy=${currentYear}`;
+            if (blType === 'MBL') {
+                unipassUrl += `&mblNo=${encodeURIComponent(cleanCode)}`;
+            } else {
+                unipassUrl += `&hblNo=${encodeURIComponent(cleanCode)}`;
+            }
+
+            // 최근 조회 내역 저장
+            saveHistory(cleanCode, blType);
+
+            showAlert(`[${blType}] ${cleanCode} — 유니패스 조회 창을 엽니다.`, 'success');
+            window.open(unipassUrl, '_blank');
+        }
+
+        // 바코드 스캐너 시작
+        async function startScanner() {
+            if (isScanning) return;
+
+            // HTTPS 보안 환경 체크
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                showAlert('⚠️ 카메라 기능은 HTTPS 주소에서만 작동합니다. GitHub Pages 등 HTTPS 환경에서 열어주세요.', 'error');
+                return;
+            }
+
+            const scannerContainer = document.getElementById('scanner-container');
+            scannerContainer.classList.add('active');
+            lastDetectedCode = "";
+            detectCount = 0;
+
+            try {
+                html5QrCode = new Html5Qrcode("reader");
+                isScanning = true;
+
+                const config = {
+                    fps: 12,
+                    qrbox: function(viewfinderWidth, viewfinderHeight) {
+                        return {
+                            width: Math.floor(viewfinderWidth * 0.85),
+                            height: Math.floor(viewfinderHeight * 0.45)
+                        };
+                    },
+                    // 1D 택배 바코드(Code128, Code39, EAN 등) 및 QR 지원
+                    formatsToSupport: [
+                        Html5QrcodeSupportedFormats.CODE_128,
+                        Html5QrcodeSupportedFormats.CODE_39,
+                        Html5QrcodeSupportedFormats.EAN_13,
+                        Html5QrcodeSupportedFormats.EAN_8,
+                        Html5QrcodeSupportedFormats.ITF,
+                        Html5QrcodeSupportedFormats.CODABAR,
+                        Html5QrcodeSupportedFormats.QR_CODE
+                    ]
+                };
+
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    config,
+                    onScanSuccess,
+                    () => {} // 프레임 단위 인식 실패 무시
+                );
+
+                showAlert('카메라가 켜졌습니다. 송장 바코드를 비춰주세요.', 'success');
+            } catch (err) {
+                isScanning = false;
+                scannerContainer.classList.remove('active');
+                console.error(err);
+                showAlert(`카메라를 실행할 수 없습니다. 브라우저 설정에서 카메라 권한을 허용했는지 확인해주세요. (${err})`, 'error');
+            }
+        }
+
+        // 바코드 인식 성공 콜백 (오인식 방지를 위해 동일 코드 2회 연속 인식 시 확정)
+        function onScanSuccess(decodedText) {
+            const cleanCode = sanitizeInvoice(decodedText);
+            if (!cleanCode) return;
+
+            if (cleanCode === lastDetectedCode) {
+                detectCount++;
+            } else {
+                lastDetectedCode = cleanCode;
+                detectCount = 1;
+            }
+
+            if (detectCount >= 2) {
+                // 진동 피드백
+                if (navigator.vibrate) navigator.vibrate(150);
+
+                document.getElementById('invoiceNumber').value = cleanCode;
+                stopScanner();
+
+                const autoSearch = document.getElementById('autoSearchCheck').checked;
+                if (autoSearch) {
+                    searchInvoice(cleanCode);
+                } else {
+                    showAlert(`바코드 인식 완료: ${cleanCode} (조회 버튼을 눌러주세요)`, 'success');
+                }
+            }
+        }
+
+        // 스캐너 중지
+        async function stopScanner() {
+            if (html5QrCode && isScanning) {
+                try {
+                    await html5QrCode.stop();
+                    html5QrCode.clear();
+                } catch (err) {
+                    console.error('스캐너 중지 오류:', err);
+                }
+            }
+            isScanning = false;
+            document.getElementById('scanner-container').classList.remove('active');
+        }
+
+        // 최근 조회 내역 저장 (최대 10개, 중복 시 최상단 갱신)
+        function saveHistory(code, type) {
+            let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            history = history.filter(item => !(item.code === code && item.type === type));
+
+            const now = new Date();
+            const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            history.unshift({ code, type, time: timeStr });
+            if (history.length > 10) history = history.slice(0, 10);
+
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            renderHistory();
+        }
+
+        // 최근 조회 내역 화면 표시
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+
+            if (history.length === 0) {
+                listEl.innerHTML = '<div class="empty-history">최근 조회한 송장번호가 없습니다.</div>';
+                return;
+            }
+
+            listEl.innerHTML = history.map(item => `
+                <div class="history-item" onclick="reSearch('${item.code}', '${item.type}')">
+                    <div class="history-info">
+                        <span class="history-code">
+                            <span class="badge ${item.type === 'MBL' ? 'badge-mbl' : 'badge-hbl'}">${item.type === 'MBL' ? 'M B/L' : 'H B/L'}</span>
+                            ${item.code}
+                        </span>
+                        <span class="history-meta">조회일시: ${item.time}</span>
+                    </div>
+                    <span style="color: #667eea; font-weight: 600; font-size: 0.9em;">재조회 &rsaquo;</span>
+                </div>
+            `).join('');
+        }
+
+        // 내역 클릭 시 재조회
+        function reSearch(code, type) {
+            if (type === 'MBL') {
+                document.getElementById('typeMbl').checked = true;
+            } else {
+                document.getElementById('typeHbl').checked = true;
+            }
+            searchInvoice(code, type);
+        }
+
+        function clearHistory() {
+            if (confirm('최근 조회 내역을 모두 삭제하시겠습니까?')) {
+                localStorage.removeItem(HISTORY_KEY);
+                renderHistory();
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            alertContainer.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+        }
+
+        // 엔터키 지원
+        document.getElementById('invoiceNumber').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchInvoice();
+        });
+    </script>
+</body>
+</html>
