@@ -4,6 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>유니패스 송장 조회</title>
+
+    <!-- 앱 이름 및 상단 상태바 색상 설정 (파스텔 하늘색 테마) -->
+    <meta name="application-name" content="유니패스 조회">
+    <meta name="apple-mobile-web-app-title" content="유니패스 조회">
+    <meta name="theme-color" content="#bae6fd">
+
+    <!-- 전체 화면(주소창 제거) 실행 설정 -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <!-- SVG 앱 아이콘 (파스텔 하늘색 배경) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='260'%3E📦%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='260'%3E📦%3C/text%3E%3C/svg%3E">
+
+    <!-- 안드로이드 PWA(전체 화면 앱) 인식용 인라인 매니페스트 -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EC%9C%A0%EB%8B%88%ED%8C%A8%EC%8A%A4%20%EC%86%A1%EC%9E%A5%20%EC%A1%B0%ED%9A%8C%22%2C%22short_name%22%3A%22%EC%9C%A0%EB%8B%88%ED%8C%A8%EC%8A%A4%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23e0f2fe%22%2C%22theme_color%22%3A%22%23bae6fd%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'110'%2520fill%3D'%252338bdf8'%2F%253E%253Ctext%2520x%3D'50%2525'%2520y%3D'54%2525'%2520dominant-baseline%3D'middle'%2520text-anchor%3D'middle'%2520font-size%3D'260'%253E%25F0%259F%2593%25A6%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
     <!-- 최신 모바일 호환 바코드/QR 스캐너 라이브러리 -->
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <style>
@@ -15,10 +33,11 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* 부드러운 파스텔톤 하늘색 배경 */
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #dbeafe 100%);
             min-height: 100vh;
             padding: 16px;
-            color: #333;
+            color: #1e293b;
         }
 
         .container {
@@ -28,7 +47,7 @@
 
         .header {
             text-align: center;
-            color: white;
+            color: #0369a1;
             margin-bottom: 20px;
             padding-top: 10px;
         }
@@ -36,30 +55,34 @@
         .header h1 {
             font-size: 1.9em;
             margin-bottom: 6px;
-            text-shadow: 1px 2px 4px rgba(0,0,0,0.2);
+            font-weight: 800;
+            letter-spacing: -0.5px;
         }
 
         .header p {
             font-size: 0.95em;
-            opacity: 0.9;
+            color: #0284c7;
+            font-weight: 500;
         }
 
         .card {
-            background: white;
+            background: rgba(255, 255, 255, 0.96);
             border-radius: 20px;
             padding: 22px;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            box-shadow: 0 10px 30px rgba(2, 132, 199, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.8);
             margin-bottom: 16px;
         }
 
         /* B/L 타입 선택 탭 */
         .bl-type-group {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 16px;
-            background: #f1f3f5;
+            background: #f0f9ff;
             padding: 5px;
             border-radius: 12px;
+            border: 1px solid #e0f2fe;
         }
 
         .bl-type-option {
@@ -78,14 +101,14 @@
             font-weight: 600;
             font-size: 0.9em;
             cursor: pointer;
-            color: #555;
+            color: #64748b;
             transition: all 0.2s;
         }
 
         .bl-type-option input[type="radio"]:checked + label {
             background: white;
-            color: #667eea;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            color: #0284c7;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
         }
 
         .input-group {
@@ -97,7 +120,7 @@
             margin-bottom: 6px;
             font-weight: 600;
             font-size: 0.9em;
-            color: #444;
+            color: #334155;
         }
 
         .input-wrapper {
@@ -109,17 +132,18 @@
             flex: 1;
             min-width: 0;
             padding: 14px;
-            border: 2px solid #e0e0e0;
+            border: 2px solid #e2e8f0;
             border-radius: 12px;
             font-size: 1.05em;
-            font-weight: 500;
+            font-weight: 600;
+            color: #0f172a;
             letter-spacing: 0.5px;
             transition: border-color 0.2s;
         }
 
         input[type="text"]:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #38bdf8;
         }
 
         .btn {
@@ -127,7 +151,7 @@
             border: none;
             border-radius: 12px;
             font-size: 1em;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             transition: transform 0.15s, box-shadow 0.15s;
             white-space: nowrap;
@@ -138,12 +162,13 @@
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
             color: white;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
         }
 
         .btn-camera {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%);
             color: white;
             width: 100%;
             font-size: 1.05em;
@@ -151,10 +176,11 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
         }
 
         .btn-stop {
-            background: #e03131;
+            background: #ef4444;
             color: white;
             width: 100%;
             margin-top: 10px;
@@ -167,7 +193,7 @@
             justify-content: space-between;
             margin-top: 12px;
             font-size: 0.88em;
-            color: #555;
+            color: #475569;
         }
 
         .checkbox-label {
@@ -181,14 +207,14 @@
         .checkbox-label input {
             width: 16px;
             height: 16px;
-            accent-color: #667eea;
+            accent-color: #0284c7;
         }
 
         /* 스캐너 영역 */
         #scanner-container {
             display: none;
             margin-top: 16px;
-            background: #000;
+            background: #0f172a;
             border-radius: 14px;
             padding: 10px;
             overflow: hidden;
@@ -205,11 +231,11 @@
         }
 
         .scanner-hint {
-            color: #fff;
+            color: #e0f2fe;
             text-align: center;
             font-size: 0.85em;
             margin-top: 8px;
-            opacity: 0.85;
+            line-height: 1.4;
         }
 
         /* 알림창 */
@@ -222,15 +248,15 @@
         }
 
         .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
         }
 
         .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
         }
 
         /* 최근 조회 내역 */
@@ -243,13 +269,13 @@
 
         .history-header h2 {
             font-size: 1.05em;
-            color: #333;
+            color: #0f172a;
         }
 
         .btn-clear {
             background: none;
             border: none;
-            color: #888;
+            color: #64748b;
             font-size: 0.82em;
             cursor: pointer;
             text-decoration: underline;
@@ -265,16 +291,16 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #f8f9fa;
+            background: #f8fafc;
             padding: 11px 14px;
             border-radius: 10px;
-            border-left: 4px solid #667eea;
+            border-left: 4px solid #38bdf8;
             cursor: pointer;
             transition: background 0.15s;
         }
 
         .history-item:hover {
-            background: #eef1f7;
+            background: #f0f9ff;
         }
 
         .history-info {
@@ -286,12 +312,12 @@
         .history-code {
             font-weight: 700;
             font-size: 0.98em;
-            color: #222;
+            color: #1e293b;
         }
 
         .history-meta {
             font-size: 0.78em;
-            color: #777;
+            color: #64748b;
         }
 
         .badge {
@@ -304,18 +330,18 @@
         }
 
         .badge-hbl {
-            background: #e7f3ff;
-            color: #1971c2;
+            background: #e0f2fe;
+            color: #0369a1;
         }
 
         .badge-mbl {
-            background: #fff3bf;
-            color: #e67700;
+            background: #fef3c7;
+            color: #b45309;
         }
 
         .empty-history {
             text-align: center;
-            color: #999;
+            color: #94a3b8;
             font-size: 0.88em;
             padding: 16px 0;
         }
@@ -367,7 +393,7 @@
             <!-- 스캐너 뷰포트 -->
             <div id="scanner-container">
                 <div id="reader"></div>
-                <p class="scanner-hint">바코드를 사각형 가이드 안에 가로로 맞춰주세요</p>
+                <p class="scanner-hint">바코드를 가로로 맞추고 15~20cm 거리를 두세요</p>
                 <button class="btn btn-stop" onclick="stopScanner()">스캔 중지</button>
             </div>
 
@@ -391,7 +417,6 @@
         let detectCount = 0;
         const HISTORY_KEY = 'unipass_invoice_history_v1';
 
-        // 페이지 로드 시 최근 조회 내역 렌더링
         window.addEventListener('DOMContentLoaded', renderHistory);
 
         // 송장번호 정제 함수 (공백, 하이픈, 특수문자 제거 및 대문자 변환)
@@ -416,13 +441,11 @@
                 return;
             }
 
-            // 정제된 번호를 입력창에 반영
             inputEl.value = cleanCode;
 
             const blType = overrideType || document.querySelector('input[name="blType"]:checked').value;
             const currentYear = new Date().getFullYear();
 
-            // H B/L과 M B/L에 따른 유니패스 URL 파라미터 분기
             let unipassUrl = `https://unipass.customs.go.kr/csp/index.do?tgMenuId=MYC_MNU_00000450&blYy=${currentYear}`;
             if (blType === 'MBL') {
                 unipassUrl += `&mblNo=${encodeURIComponent(cleanCode)}`;
@@ -430,18 +453,16 @@
                 unipassUrl += `&hblNo=${encodeURIComponent(cleanCode)}`;
             }
 
-            // 최근 조회 내역 저장
             saveHistory(cleanCode, blType);
 
             showAlert(`[${blType}] ${cleanCode} — 유니패스 조회 창을 엽니다.`, 'success');
             window.open(unipassUrl, '_blank');
         }
 
-        // 바코드 스캐너 시작
+        // 개선된 고해상도·오토포커스·네이티브 엔진 바코드 스캐너
         async function startScanner() {
             if (isScanning) return;
 
-            // HTTPS 보안 환경 체크
             if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
                 showAlert('⚠️ 카메라 기능은 HTTPS 주소에서만 작동합니다. GitHub Pages 등 HTTPS 환경에서 열어주세요.', 'error');
                 return;
@@ -453,37 +474,43 @@
             detectCount = 0;
 
             try {
-                html5QrCode = new Html5Qrcode("reader");
+                // 기기 내장 하드웨어 바코드 엔진(BarcodeDetector) 우선 활성화
+                html5QrCode = new Html5Qrcode("reader", {
+                    useBarCodeDetectorIfSupported: true,
+                    verbose: false
+                });
                 isScanning = true;
 
-                const config = {
-                    fps: 12,
+                const cameraConfig = {
+                    facingMode: "environment"
+                };
+
+                const scanConfig = {
+                    fps: 15,
+                    // 가로/세로 방향 바코드 모두 수용하도록 넉넉한 스캔 영역 설정
                     qrbox: function(viewfinderWidth, viewfinderHeight) {
                         return {
                             width: Math.floor(viewfinderWidth * 0.85),
-                            height: Math.floor(viewfinderHeight * 0.45)
+                            height: Math.floor(viewfinderHeight * 0.70)
                         };
                     },
-                    // 1D 택배 바코드(Code128, Code39, EAN 등) 및 QR 지원
-                    formatsToSupport: [
-                        Html5QrcodeSupportedFormats.CODE_128,
-                        Html5QrcodeSupportedFormats.CODE_39,
-                        Html5QrcodeSupportedFormats.EAN_13,
-                        Html5QrcodeSupportedFormats.EAN_8,
-                        Html5QrcodeSupportedFormats.ITF,
-                        Html5QrcodeSupportedFormats.CODABAR,
-                        Html5QrcodeSupportedFormats.QR_CODE
-                    ]
+                    // 고해상도(FHD) 및 연속 오토포커스 강제 적용
+                    videoConstraints: {
+                        facingMode: "environment",
+                        width: { min: 1280, ideal: 1920 },
+                        height: { min: 720, ideal: 1080 },
+                        advanced: [{ focusMode: "continuous" }]
+                    }
                 };
 
                 await html5QrCode.start(
-                    { facingMode: "environment" },
-                    config,
+                    cameraConfig,
+                    scanConfig,
                     onScanSuccess,
-                    () => {} // 프레임 단위 인식 실패 무시
+                    () => {}
                 );
 
-                showAlert('카메라가 켜졌습니다. 송장 바코드를 비춰주세요.', 'success');
+                showAlert('카메라가 켜졌습니다. 바코드를 가로로 맞추고 15~20cm 거리를 두세요.', 'success');
             } catch (err) {
                 isScanning = false;
                 scannerContainer.classList.remove('active');
@@ -492,7 +519,7 @@
             }
         }
 
-        // 바코드 인식 성공 콜백 (오인식 방지를 위해 동일 코드 2회 연속 인식 시 확정)
+        // 바코드 인식 성공 콜백 (동일 코드 2회 연속 인식 시 확정)
         function onScanSuccess(decodedText) {
             const cleanCode = sanitizeInvoice(decodedText);
             if (!cleanCode) return;
@@ -505,7 +532,6 @@
             }
 
             if (detectCount >= 2) {
-                // 진동 피드백
                 if (navigator.vibrate) navigator.vibrate(150);
 
                 document.getElementById('invoiceNumber').value = cleanCode;
@@ -534,7 +560,7 @@
             document.getElementById('scanner-container').classList.remove('active');
         }
 
-        // 최근 조회 내역 저장 (최대 10개, 중복 시 최상단 갱신)
+        // 최근 조회 내역 저장
         function saveHistory(code, type) {
             let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
             history = history.filter(item => !(item.code === code && item.type === type));
@@ -549,7 +575,7 @@
             renderHistory();
         }
 
-        // 최근 조회 내역 화면 표시
+        // 최근 조회 내역 렌더링
         function renderHistory() {
             const listEl = document.getElementById('history-list');
             const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
@@ -568,12 +594,11 @@
                         </span>
                         <span class="history-meta">조회일시: ${item.time}</span>
                     </div>
-                    <span style="color: #667eea; font-weight: 600; font-size: 0.9em;">재조회 &rsaquo;</span>
+                    <span style="color: #0284c7; font-weight: 700; font-size: 0.9em;">재조회 &rsaquo;</span>
                 </div>
             `).join('');
         }
 
-        // 내역 클릭 시 재조회
         function reSearch(code, type) {
             if (type === 'MBL') {
                 document.getElementById('typeMbl').checked = true;
@@ -596,7 +621,6 @@
             alertContainer.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
         }
 
-        // 엔터키 지원
         document.getElementById('invoiceNumber').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') searchInvoice();
         });
