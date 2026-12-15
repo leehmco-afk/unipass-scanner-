@@ -15,15 +15,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-    <!-- SVG 앱 아이콘 (파스텔 하늘색 배경) -->
+    <!-- SVG 앱 아이콘 -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='260'%3E📦%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='260'%3E📦%3C/text%3E%3C/svg%3E">
 
-    <!-- 안드로이드 PWA(전체 화면 앱) 인식용 인라인 매니페스트 -->
+    <!-- 안드로이드 PWA 매니페스트 -->
     <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EC%9C%A0%EB%8B%88%ED%8C%A8%EC%8A%A4%20%EC%86%A1%EC%9E%A5%20%EC%A1%B0%ED%9A%8C%22%2C%22short_name%22%3A%22%EC%9C%A0%EB%8B%88%ED%8C%A8%EC%8A%A4%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23e0f2fe%22%2C%22theme_color%22%3A%22%23bae6fd%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'110'%2520fill%3D'%252338bdf8'%2F%253E%253Ctext%2520x%3D'50%2525'%2520y%3D'54%2525'%2520dominant-baseline%3D'middle'%2520text-anchor%3D'middle'%2520font-size%3D'260'%253E%25F0%259F%2593%25A6%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
 
-    <!-- 최신 모바일 호환 바코드/QR 스캐너 라이브러리 -->
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- 아이폰/미지원 브라우저용 폴백 ZXing 라이브러리 -->
+    <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+
     <style>
         * {
             margin: 0;
@@ -33,7 +34,6 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            /* 부드러운 파스텔톤 하늘색 배경 */
             background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #dbeafe 100%);
             min-height: 100vh;
             padding: 16px;
@@ -48,19 +48,19 @@
         .header {
             text-align: center;
             color: #0369a1;
-            margin-bottom: 20px;
-            padding-top: 10px;
+            margin-bottom: 18px;
+            padding-top: 8px;
         }
 
         .header h1 {
-            font-size: 1.9em;
-            margin-bottom: 6px;
+            font-size: 1.85em;
+            margin-bottom: 4px;
             font-weight: 800;
             letter-spacing: -0.5px;
         }
 
         .header p {
-            font-size: 0.95em;
+            font-size: 0.92em;
             color: #0284c7;
             font-weight: 500;
         }
@@ -68,17 +68,16 @@
         .card {
             background: rgba(255, 255, 255, 0.96);
             border-radius: 20px;
-            padding: 22px;
+            padding: 20px;
             box-shadow: 0 10px 30px rgba(2, 132, 199, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.85);
             margin-bottom: 16px;
         }
 
-        /* B/L 타입 선택 탭 */
         .bl-type-group {
             display: flex;
             gap: 8px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             background: #f0f9ff;
             padding: 5px;
             border-radius: 12px;
@@ -99,7 +98,7 @@
             padding: 10px;
             border-radius: 9px;
             font-weight: 600;
-            font-size: 0.9em;
+            font-size: 0.88em;
             cursor: pointer;
             color: #64748b;
             transition: all 0.2s;
@@ -112,14 +111,14 @@
         }
 
         .input-group {
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .input-group label.field-label {
             display: block;
             margin-bottom: 6px;
             font-weight: 600;
-            font-size: 0.9em;
+            font-size: 0.88em;
             color: #334155;
         }
 
@@ -131,14 +130,13 @@
         input[type="text"] {
             flex: 1;
             min-width: 0;
-            padding: 14px;
+            padding: 13px 14px;
             border: 2px solid #e2e8f0;
             border-radius: 12px;
             font-size: 1.05em;
             font-weight: 600;
             color: #0f172a;
             letter-spacing: 0.5px;
-            transition: border-color 0.2s;
         }
 
         input[type="text"]:focus {
@@ -147,18 +145,18 @@
         }
 
         .btn {
-            padding: 14px 20px;
+            padding: 13px 18px;
             border: none;
             border-radius: 12px;
-            font-size: 1em;
+            font-size: 0.98em;
             font-weight: 700;
             cursor: pointer;
-            transition: transform 0.15s, box-shadow 0.15s;
+            transition: transform 0.12s;
             white-space: nowrap;
         }
 
         .btn:active {
-            transform: scale(0.98);
+            transform: scale(0.97);
         }
 
         .btn-primary {
@@ -179,20 +177,12 @@
             box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
         }
 
-        .btn-stop {
-            background: #ef4444;
-            color: white;
-            width: 100%;
-            margin-top: 10px;
-        }
-
-        /* 옵션 체크박스 */
         .options-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-top: 12px;
-            font-size: 0.88em;
+            font-size: 0.86em;
             color: #475569;
         }
 
@@ -210,12 +200,12 @@
             accent-color: #0284c7;
         }
 
-        /* 스캐너 영역 */
+        /* 도서관 앱 스타일 스캐너 뷰포트 */
         #scanner-container {
             display: none;
-            margin-top: 16px;
+            margin-top: 14px;
             background: #0f172a;
-            border-radius: 14px;
+            border-radius: 16px;
             padding: 10px;
             overflow: hidden;
         }
@@ -224,27 +214,115 @@
             display: block;
         }
 
-        #reader {
+        .video-wrapper {
+            position: relative;
             width: 100%;
-            border-radius: 10px;
+            height: 260px;
+            border-radius: 12px;
             overflow: hidden;
+            background: #000;
+        }
+
+        #scanner-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 어두운 마스크 + 중앙 가로 스캔 창 */
+        .scan-guide-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 88%;
+            height: 95px;
+            border: 2.5px solid #38bdf8;
+            border-radius: 10px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.52);
+            pointer-events: none;
+        }
+
+        /* 도서관 바코드 리더기 빨간 레이저 선 */
+        .laser-line {
+            position: absolute;
+            top: 50%;
+            left: 4%;
+            width: 92%;
+            height: 2px;
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444, 0 0 12px #f87171;
+            animation: laserPulse 1.4s infinite ease-in-out;
+        }
+
+        @keyframes laserPulse {
+            0%, 100% { opacity: 0.45; transform: translateY(-8px); }
+            50% { opacity: 1; transform: translateY(8px); }
+        }
+
+        /* 줌 & 플래시 컨트롤 바 */
+        .camera-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 8px 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-size: 0.85em;
+        }
+
+        .zoom-control {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .zoom-control input[type="range"] {
+            flex: 1;
+            accent-color: #38bdf8;
+        }
+
+        .btn-torch {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-torch.on {
+            background: #facc15;
+            color: #0f172a;
+            border-color: #facc15;
         }
 
         .scanner-hint {
-            color: #e0f2fe;
+            color: #bae6fd;
             text-align: center;
-            font-size: 0.85em;
+            font-size: 0.82em;
             margin-top: 8px;
-            line-height: 1.4;
         }
 
-        /* 알림창 */
+        .btn-stop {
+            background: #ef4444;
+            color: white;
+            width: 100%;
+            margin-top: 8px;
+            padding: 11px;
+        }
+
         .alert {
-            padding: 12px 14px;
+            padding: 11px 14px;
             border-radius: 10px;
-            margin-top: 14px;
-            font-size: 0.9em;
-            line-height: 1.5;
+            margin-top: 12px;
+            font-size: 0.88em;
+            line-height: 1.45;
         }
 
         .alert-success {
@@ -264,11 +342,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .history-header h2 {
-            font-size: 1.05em;
+            font-size: 1.02em;
             color: #0f172a;
         }
 
@@ -296,7 +374,6 @@
             border-radius: 10px;
             border-left: 4px solid #38bdf8;
             cursor: pointer;
-            transition: background 0.15s;
         }
 
         .history-item:hover {
@@ -311,12 +388,12 @@
 
         .history-code {
             font-weight: 700;
-            font-size: 0.98em;
+            font-size: 0.96em;
             color: #1e293b;
         }
 
         .history-meta {
-            font-size: 0.78em;
+            font-size: 0.76em;
             color: #64748b;
         }
 
@@ -324,7 +401,7 @@
             display: inline-block;
             padding: 2px 6px;
             border-radius: 4px;
-            font-size: 0.75em;
+            font-size: 0.74em;
             font-weight: 700;
             margin-right: 5px;
         }
@@ -342,8 +419,8 @@
         .empty-history {
             text-align: center;
             color: #94a3b8;
-            font-size: 0.88em;
-            padding: 16px 0;
+            font-size: 0.86em;
+            padding: 14px 0;
         }
     </style>
 </head>
@@ -355,7 +432,6 @@
         </div>
 
         <div class="card">
-            <!-- H B/L vs M B/L 선택 -->
             <div class="bl-type-group">
                 <div class="bl-type-option">
                     <input type="radio" id="typeHbl" name="blType" value="HBL" checked>
@@ -367,7 +443,6 @@
                 </div>
             </div>
 
-            <!-- 송장번호 입력 -->
             <div class="input-group">
                 <label class="field-label" for="invoiceNumber">운송장번호 (B/L 번호)</label>
                 <div class="input-wrapper">
@@ -376,12 +451,10 @@
                 </div>
             </div>
 
-            <!-- 카메라 스캔 버튼 -->
-            <button class="btn btn-camera" id="startScanBtn" onclick="startScanner()">
-                📷 카메라로 바코드 스캔
+            <button class="btn btn-camera" onclick="startScanner()">
+                📷 고속 바코드 스캔 시작
             </button>
 
-            <!-- 옵션 -->
             <div class="options-row">
                 <label class="checkbox-label">
                     <input type="checkbox" id="autoSearchCheck" checked>
@@ -390,17 +463,34 @@
                 <button class="btn-clear" onclick="clearInput()">입력 지우기</button>
             </div>
 
-            <!-- 스캐너 뷰포트 -->
+            <!-- 도서관 앱 방식 고속 스캐너 -->
             <div id="scanner-container">
-                <div id="reader"></div>
-                <p class="scanner-hint">바코드를 가로로 맞추고 15~20cm 거리를 두세요</p>
+                <div class="video-wrapper">
+                    <video id="scanner-video" playsinline muted></video>
+                    <div class="scan-guide-box">
+                        <div class="laser-line"></div>
+                    </div>
+                </div>
+
+                <!-- 줌 & 플래시 하드웨어 컨트롤 -->
+                <div class="camera-controls">
+                    <div class="zoom-control" id="zoom-wrapper" style="display: none;">
+                        <span>🔍 줌</span>
+                        <input type="range" id="zoom-slider" min="1" max="4" step="0.1" value="1.8">
+                        <span id="zoom-value">1.8x</span>
+                    </div>
+                    <button type="button" class="btn-torch" id="torch-btn" style="display: none;" onclick="toggleTorch()">
+                        🔦 플래시
+                    </button>
+                </div>
+
+                <p class="scanner-hint">빨간 레이저 선에 바코드를 가로로 맞춰주세요</p>
                 <button class="btn btn-stop" onclick="stopScanner()">스캔 중지</button>
             </div>
 
             <div id="alert-container"></div>
         </div>
 
-        <!-- 최근 조회 내역 카드 -->
         <div class="card">
             <div class="history-header">
                 <h2>🕒 최근 조회 내역</h2>
@@ -411,15 +501,23 @@
     </div>
 
     <script>
-        let html5QrCode = null;
+        let videoStream = null;
+        let videoTrack = null;
         let isScanning = false;
+        let scanLoopId = null;
+        let torchOn = false;
+        let zxingReader = null;
         let lastDetectedCode = "";
         let detectCount = 0;
+
+        // 중앙 크롭 분석용 오프스크린 캔버스
+        const cropCanvas = document.createElement('canvas');
+        const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
+
         const HISTORY_KEY = 'unipass_invoice_history_v1';
 
         window.addEventListener('DOMContentLoaded', renderHistory);
 
-        // 송장번호 정제 함수 (공백, 하이픈, 특수문자 제거 및 대문자 변환)
         function sanitizeInvoice(raw) {
             return raw.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
         }
@@ -430,7 +528,6 @@
             input.focus();
         }
 
-        // 유니패스 조회 실행
         function searchInvoice(overrideCode = null, overrideType = null) {
             const inputEl = document.getElementById('invoiceNumber');
             const rawValue = overrideCode !== null ? overrideCode : inputEl.value;
@@ -454,75 +551,199 @@
             }
 
             saveHistory(cleanCode, blType);
-
             showAlert(`[${blType}] ${cleanCode} — 유니패스 조회 창을 엽니다.`, 'success');
             window.open(unipassUrl, '_blank');
         }
 
-        // 개선된 고해상도·오토포커스·네이티브 엔진 바코드 스캐너
+        // 초고속 네이티브 직통 스캐너 시작
         async function startScanner() {
             if (isScanning) return;
 
             if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-                showAlert('⚠️ 카메라 기능은 HTTPS 주소에서만 작동합니다. GitHub Pages 등 HTTPS 환경에서 열어주세요.', 'error');
+                showAlert('⚠️ 카메라 기능은 HTTPS 주소에서만 작동합니다.', 'error');
                 return;
             }
 
             const scannerContainer = document.getElementById('scanner-container');
+            const videoEl = document.getElementById('scanner-video');
             scannerContainer.classList.add('active');
+
             lastDetectedCode = "";
             detectCount = 0;
+            torchOn = false;
 
             try {
-                // 기기 내장 하드웨어 바코드 엔진(BarcodeDetector) 우선 활성화
-                html5QrCode = new Html5Qrcode("reader", {
-                    useBarCodeDetectorIfSupported: true,
-                    verbose: false
+                // 고해상도(FHD) 후면 카메라 스트림 직접 획득
+                videoStream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: {
+                        facingMode: { ideal: "environment" },
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    }
                 });
+
+                videoEl.srcObject = videoStream;
+                await videoEl.play();
                 isScanning = true;
 
-                const cameraConfig = {
-                    facingMode: "environment"
-                };
+                videoTrack = videoStream.getVideoTracks()[0];
+                setupHardwareControls(videoTrack);
 
-                const scanConfig = {
-                    fps: 15,
-                    // 가로/세로 방향 바코드 모두 수용하도록 넉넉한 스캔 영역 설정
-                    qrbox: function(viewfinderWidth, viewfinderHeight) {
-                        return {
-                            width: Math.floor(viewfinderWidth * 0.85),
-                            height: Math.floor(viewfinderHeight * 0.70)
-                        };
-                    },
-                    // 고해상도(FHD) 및 연속 오토포커스 강제 적용
-                    videoConstraints: {
-                        facingMode: "environment",
-                        width: { min: 1280, ideal: 1920 },
-                        height: { min: 720, ideal: 1080 },
-                        advanced: [{ focusMode: "continuous" }]
-                    }
-                };
+                // 브라우저 내장 BarcodeDetector 우선 사용 (안드로이드 크롬/삼성 인터넷 고속 엔진)
+                if ('BarcodeDetector' in window) {
+                    const detector = new BarcodeDetector({
+                        formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'itf', 'codabar', 'upc_a', 'upc_e', 'qr_code']
+                    });
+                    runNativeDetectorLoop(videoEl, detector);
+                } else {
+                    // 아이폰 Safari 등 미지원 브라우저용 ZXing 폴백
+                    runZxingFallback(videoEl);
+                }
 
-                await html5QrCode.start(
-                    cameraConfig,
-                    scanConfig,
-                    onScanSuccess,
-                    () => {}
-                );
-
-                showAlert('카메라가 켜졌습니다. 바코드를 가로로 맞추고 15~20cm 거리를 두세요.', 'success');
+                showAlert('고속 스캐너 작동 중 — 빨간 선에 바코드를 맞춰주세요.', 'success');
             } catch (err) {
                 isScanning = false;
                 scannerContainer.classList.remove('active');
-                console.error(err);
-                showAlert(`카메라를 실행할 수 없습니다. 브라우저 설정에서 카메라 권한을 허용했는지 확인해주세요. (${err})`, 'error');
+                showAlert(`카메라를 실행할 수 없습니다. 권한 설정을 확인해주세요. (${err.message})`, 'error');
             }
         }
 
-        // 바코드 인식 성공 콜백 (동일 코드 2회 연속 인식 시 확정)
-        function onScanSuccess(decodedText) {
-            const cleanCode = sanitizeInvoice(decodedText);
-            if (!cleanCode) return;
+        // 하드웨어 줌(기본 1.8배) 및 플래시(손전등) 초기화
+        async function setupHardwareControls(track) {
+            const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+            const zoomWrapper = document.getElementById('zoom-wrapper');
+            const zoomSlider = document.getElementById('zoom-slider');
+            const zoomValue = document.getElementById('zoom-value');
+            const torchBtn = document.getElementById('torch-btn');
+
+            // 연속 오토포커스 적용
+            if (capabilities.focusMode && capabilities.focusMode.includes('continuous')) {
+                try {
+                    await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+                } catch (e) {}
+            }
+
+            // 줌 지원 시 기본 1.8배율 자동 세팅 (가까운 바코드 선명도 극대화)
+            if (capabilities.zoom) {
+                const minZoom = capabilities.zoom.min || 1;
+                const maxZoom = Math.min(capabilities.zoom.max || 4, 5);
+                const defaultZoom = Math.min(Math.max(1.8, minZoom), maxZoom);
+
+                zoomSlider.min = minZoom;
+                zoomSlider.max = maxZoom;
+                zoomSlider.step = 0.1;
+                zoomSlider.value = defaultZoom;
+                zoomValue.textContent = defaultZoom.toFixed(1) + 'x';
+                zoomWrapper.style.display = 'flex';
+
+                try {
+                    await track.applyConstraints({ advanced: [{ zoom: defaultZoom }] });
+                } catch (e) {}
+
+                zoomSlider.oninput = async () => {
+                    const val = parseFloat(zoomSlider.value);
+                    zoomValue.textContent = val.toFixed(1) + 'x';
+                    try {
+                        await track.applyConstraints({ advanced: [{ zoom: val }] });
+                    } catch (e) {}
+                };
+            } else {
+                zoomWrapper.style.display = 'none';
+            }
+
+            // 손전등(플래시) 지원 여부 확인
+            if (capabilities.torch) {
+                torchBtn.style.display = 'inline-block';
+                torchBtn.classList.remove('on');
+                torchBtn.textContent = '🔦 플래시';
+            } else {
+                torchBtn.style.display = 'none';
+            }
+        }
+
+        // 플래시 토글
+        async function toggleTorch() {
+            if (!videoTrack) return;
+            torchOn = !torchOn;
+            const torchBtn = document.getElementById('torch-btn');
+            try {
+                await videoTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
+                torchBtn.classList.toggle('on', torchOn);
+                torchBtn.textContent = torchOn ? '🔦 끄기' : '🔦 플래시';
+            } catch (e) {
+                showAlert('이 기기에서는 플래시 제어가 지원되지 않습니다.', 'error');
+            }
+        }
+
+        // 고속 루프: 화면 중앙 가이드 영역만 잘라서(Crop) 프레임마다 즉시 판독
+        function runNativeDetectorLoop(videoEl, detector) {
+            const detectFrame = async () => {
+                if (!isScanning) return;
+
+                if (videoEl.readyState === videoEl.HAVE_ENOUGH_DATA) {
+                    const vw = videoEl.videoWidth;
+                    const vh = videoEl.videoHeight;
+
+                    // 중앙 가로 영역만 추출하여 연산 속도 극대화
+                    const cropW = Math.floor(vw * 0.90);
+                    const cropH = Math.floor(vh * 0.40);
+                    const cropX = Math.floor((vw - cropW) / 2);
+                    const cropY = Math.floor((vh - cropH) / 2);
+
+                    cropCanvas.width = cropW;
+                    cropCanvas.height = cropH;
+                    cropCtx.drawImage(videoEl, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+                    try {
+                        const barcodes = await detector.detect(cropCanvas);
+                        if (barcodes.length > 0) {
+                            handleDetectedCode(barcodes[0].rawValue);
+                        }
+                    } catch (e) {}
+                }
+
+                scanLoopId = requestAnimationFrame(detectFrame);
+            };
+            scanLoopId = requestAnimationFrame(detectFrame);
+        }
+
+        // 아이폰 Safari 등 미지원 브라우저용 ZXing 폴백
+        function runZxingFallback(videoEl) {
+            const hints = new Map();
+            hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+            zxingReader = new ZXing.BrowserMultiFormatReader(hints);
+
+            const scanZxing = () => {
+                if (!isScanning) return;
+                if (videoEl.readyState === videoEl.HAVE_ENOUGH_DATA) {
+                    const vw = videoEl.videoWidth;
+                    const vh = videoEl.videoHeight;
+                    const cropW = Math.floor(vw * 0.90);
+                    const cropH = Math.floor(vh * 0.40);
+                    const cropX = Math.floor((vw - cropW) / 2);
+                    const cropY = Math.floor((vh - cropH) / 2);
+
+                    cropCanvas.width = cropW;
+                    cropCanvas.height = cropH;
+                    cropCtx.drawImage(videoEl, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+                    try {
+                        const result = zxingReader.decodeFromCanvas(cropCanvas);
+                        if (result && result.text) {
+                            handleDetectedCode(result.text);
+                        }
+                    } catch (e) {}
+                }
+                scanLoopId = setTimeout(scanZxing, 80);
+            };
+            scanZxing();
+        }
+
+        // 인식 결과 검증 (동일 번호 2회 연속 일치 시 확정)
+        function handleDetectedCode(rawText) {
+            const cleanCode = sanitizeInvoice(rawText);
+            if (!cleanCode || cleanCode.length < 6) return;
 
             if (cleanCode === lastDetectedCode) {
                 detectCount++;
@@ -546,21 +767,21 @@
             }
         }
 
-        // 스캐너 중지
-        async function stopScanner() {
-            if (html5QrCode && isScanning) {
-                try {
-                    await html5QrCode.stop();
-                    html5QrCode.clear();
-                } catch (err) {
-                    console.error('스캐너 중지 오류:', err);
-                }
-            }
+        function stopScanner() {
             isScanning = false;
+            if (scanLoopId) {
+                cancelAnimationFrame(scanLoopId);
+                clearTimeout(scanLoopId);
+                scanLoopId = null;
+            }
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+                videoTrack = null;
+            }
             document.getElementById('scanner-container').classList.remove('active');
         }
 
-        // 최근 조회 내역 저장
         function saveHistory(code, type) {
             let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
             history = history.filter(item => !(item.code === code && item.type === type));
@@ -575,7 +796,6 @@
             renderHistory();
         }
 
-        // 최근 조회 내역 렌더링
         function renderHistory() {
             const listEl = document.getElementById('history-list');
             const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
